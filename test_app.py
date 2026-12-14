@@ -61,3 +61,25 @@ class TestLop(unittest.TestCase):
     def test_khong_co_lop(self):
         self.lop.clear()
         self.assertEqual(self.xem_va_doc_ket_qua(), (0, []))
+
+    def test_chuyen_thanh_cong(self):
+        self.lop[0]["ds_sv"] = ["A", "B"]
+        self.lop[1]["ds_sv"] = ["C", "D"]
+        self.assertIs(app.chuyen_lop("A", "L01", "L02"), True)
+        self.assertEqual([x["ds_sv"] for x in self.lop], [["B"], ["C", "D", "A"], []])
+
+    def test_chuyen_that_bai_giu_nguyen_danh_sach(self):
+        self.lop[0]["ds_sv"] = ["A"]
+        for sv, cu, moi, ds in [
+            ("A", "X", "L02", []),
+            ("A", "L01", "X", []),
+            ("B", "L01", "L02", []),
+            ("A", "L01", "L02", ["B", "C", "D"]),
+            ("A", "L01", "L02", ["A"]),
+            ("A", "L01", "L01", []),
+        ]:
+            with self.subTest(sv=sv, cu=cu, moi=moi, ds=ds):
+                self.lop[1]["ds_sv"] = ds
+                truoc = deepcopy(self.lop)
+                self.assertIs(app.chuyen_lop(sv, cu, moi), False)
+                self.assertEqual(self.lop, truoc)
