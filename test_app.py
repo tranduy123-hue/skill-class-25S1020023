@@ -31,3 +31,33 @@ class TestLop(unittest.TestCase):
         self.assertIs(app.dang_ky("L01", "B"), True)
         self.assertIs(app.dang_ky("L01", "C"), False)
         self.assertEqual(self.lop[0]["ds_sv"], ["A", "B"])
+
+    def xem_va_doc_ket_qua(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+
+        output = StringIO()
+        with redirect_stdout(output):
+            tong = app.xem_lop()
+        return tong, output.getvalue().splitlines()
+
+    def test_chua_co_dang_ky(self):
+        tong, dong = self.xem_va_doc_ket_qua()
+        self.assertEqual(tong, 0)
+        self.assertEqual(len(dong), 3)
+        self.assertIn("0/3", dong[1])
+
+    def test_tong_phi_theo_luot(self):
+        self.lop[0]["ds_sv"] = ["A", "B"]
+        self.lop[1]["ds_sv"] = ["A"]
+        tong, dong = self.xem_va_doc_ket_qua()
+        self.assertEqual(tong, 120000)
+        self.assertEqual(dong, [
+            "L01 - Kỹ năng thuyết trình: 2/2",
+            "L02 - Tiếng Anh giao tiếp: 1/3",
+            "L03 - Thiết kế đồ họa: 0/2",
+        ])
+
+    def test_khong_co_lop(self):
+        self.lop.clear()
+        self.assertEqual(self.xem_va_doc_ket_qua(), (0, []))
