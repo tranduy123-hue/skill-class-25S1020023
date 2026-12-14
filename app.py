@@ -28,7 +28,17 @@ def xem_lop():
 
 
 def chuyen_lop(ma_sv, lop_cu, lop_moi):
-    pass
+    cu = next((k for k in lop if k["ma"] == lop_cu), None)
+    moi = next((k for k in lop if k["ma"] == lop_moi), None)
+    if cu is None or moi is None:
+        return False
+    if ma_sv not in cu["ds_sv"] or ma_sv in moi["ds_sv"]:
+        return False
+    if len(moi["ds_sv"]) >= moi["si_so"]:
+        return False
+    cu["ds_sv"].remove(ma_sv)
+    moi["ds_sv"].append(ma_sv)
+    return True
 
 
 if __name__ == "__main__":
